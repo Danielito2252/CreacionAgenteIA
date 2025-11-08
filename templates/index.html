@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agente Musical Conversacional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px solid #fdbb2d;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            color: #fff;
+        }
+        
+        .tech-badge {
+            display: inline-block;
+            background: #1a73e8;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .chat-section {
+            flex: 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-section {
+            flex: 1;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-left: 2px solid #333;
+        }
+        
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background-color: #1a73e8;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background-color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            background-color: #333;
+            color: white;
+            font-size: 1rem;
+            border: 2px solid transparent;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #fdbb2d;
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 25px;
+            background-color: #fdbb2d;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        button:hover {
+            background-color: #ffcc44;
+            transform: scale(1.05);
+        }
+        
+        .quick-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .quick-option {
+            padding: 15px;
+            background-color: #333;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            text-align: center;
+        }
+        
+        .quick-option:hover {
+            background-color: #444;
+            border-color: #fdbb2d;
+            transform: translateX(5px);
+        }
+        
+        .suggestion-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .suggestion-btn {
+            padding: 8px 15px;
+            background-color: rgba(253, 187, 45, 0.2);
+            border: 1px solid #fdbb2d;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-btn:hover {
+            background-color: rgba(253, 187, 45, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .recommendation {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: rgba(253, 187, 45, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #fdbb2d;
+        }
+        
+        .info-message {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: rgba(26, 115, 232, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #1a73e8;
+            line-height: 1.6;
+        }
+        
+        .discografia-message {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: rgba(101, 31, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #651fff;
+            line-height: 1.6;
+        }
+        
+        .artist-info-message {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+            line-height: 1.6;
+        }
+        
+        .artist-info-message h4 {
+            color: #4caf50;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .artist-info-message .source {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 8px;
+        }
+        
+        .recommendation ul {
+            list-style: none;
+            margin-top: 10px;
+        }
+        
+        .recommendation li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .recommendation li:last-child {
+            border-bottom: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: #fdbb2d;
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .info-card {
+            background-color: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .info-card h3 {
+            color: #fdbb2d;
+            margin-bottom: 10px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .genre-btn {
+            padding: 10px;
+            background-color: rgba(26, 115, 232, 0.2);
+            border: 1px solid #1a73e8;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .genre-btn:hover {
+            background-color: rgba(26, 115, 232, 0.4);
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .info-section {
+                border-left: none;
+                border-top: 2px solid #333;
+            }
+
+            .genre-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .suggestion-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Agente Musical Conversacional</h1>
+            <p class="subtitle">Powered by Google Gemini 2.0 Flash</p>
+            <div class="tech-badge">IA Real • Conversación Natural • Recomendaciones</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="chat-section">
+                <div class="chat-container" id="chatContainer">
+                    <div class="message bot-message">
+                        ¡Hola! Soy tu agente musical con IA. ¿En qué puedo ayudarte hoy?
+                    </div>
+                    <div class="message bot-message">
+                        <strong>🎵 Puedes:</strong>
+                        <div class="suggestion-buttons" style="margin-top: 10px;">
+                            <div class="suggestion-btn" data-type="recomendaciones_generales">🎧 Pedir recomendaciones</div>
+                            <div class="suggestion-btn" data-type="artistas_info">🎤 Preguntar sobre artistas</div>
+                            <div class="suggestion-btn" data-type="discografias_info">💿 Consultar discografías</div>
+                            <div class="suggestion-btn" data-type="generos_info">🎶 Información de géneros</div>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.9rem; opacity: 0.8;">
+                            También puedes escribir directamente: "discografía de Karol G", "álbumes de Bad Bunny", etc.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    🔄 Procesando tu mensaje...
+                </div>
+                
+                <div class="error-message" id="errorMessage">
+                    Error: No se pudo procesar tu solicitud.
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" id="userInput" placeholder="Pregunta sobre música o pide recomendaciones...">
+                    <button id="sendButton">Enviar</button>
+                </div>
+                
+                <div class="quick-options">
+                    <div class="quick-option" data-type="gustos">
+                        🎸 Recomendaciones por gustos musicales
+                    </div>
+                    <div class="quick-option" data-type="estado_animo">
+                        😊 Recomendaciones por estado de ánimo
+                    </div>
+                    <div class="quick-option" data-type="ocasion">
+                        🎉 Recomendaciones para ocasiones especiales
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>💡 Para información:</h3>
+                    <p>• "Discografía de Karol G"</p>
+                    <p>• "Álbumes de Bad Bunny"</p>
+                    <p>• "¿De dónde es [artista]?"</p>
+                    <p>• "Historia del [género]"</p>
+                    <p>• "Mejores cantantes de [país]"</p>
+                    <p style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px;">
+                        <strong>Para recomendaciones:</strong>
+                    </p>
+                    <p>• "rock de los 80s"</p>
+                    <p>• "música para estudiar"</p>
+                    <p>• "estoy triste"</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🎯 Preguntas populares</h3>
+                    <div class="suggestion-buttons">
+                        <div class="suggestion-btn" data-message="discografía de Karol G">💿 Karol G</div>
+                        <div class="suggestion-btn" data-message="álbumes de Bad Bunny">🐰 Bad Bunny</div>
+                        <div class="suggestion-btn" data-message="¿Quién es Shakira?">💃 Shakira</div>
+                        <div class="suggestion-btn" data-message="¿Quién es Daft Punk?">🤖 Daft Punk</div>
+                        <div class="suggestion-btn" data-message="canciones de Ed Maverick">🎸 Ed Maverick</div>
+                        <div class="suggestion-btn" data-message="¿Quién es Taylor Swift?">🎤 Taylor Swift</div>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>📚 Historial Reciente</h3>
+                    <div id="historyContainer">
+                        <div class="history-item">Aún no hay consultas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const quickOptions = document.querySelectorAll('.quick-option');
+        const historyContainer = document.getElementById('historyContainer');
+        const suggestionButtons = document.querySelectorAll('.suggestion-btn');
+        
+        let currentContext = null;
+        let awaitingUserInput = false;
+        
+        // Función para agregar mensajes al chat
+        function addMessage(text, isUser, isRecommendation = false, isInformation = false, isArtistInfo = false, data = {}) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            
+            if (isRecommendation) {
+                messageDiv.innerHTML = text;
+            } else if (isArtistInfo) {
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'artist-info-message';
+                infoDiv.innerHTML = `
+                    <h4>🎤 Información sobre ${data.artista}</h4>
+                    <div style="margin-top: 8px; line-height: 1.6;">${data.informacion}</div>
+                    <div class="source">Fuente: ${data.proveedor}</div>
+                `;
+                messageDiv.appendChild(infoDiv);
+            } else if (isInformation) {
+                let contenido = text;
+                const esDiscografia = data.es_discografia || contenido.includes('📀 DISCOGRAFÍA') || contenido.includes('ÁLBUMES');
+                
+                if (esDiscografia) {
+                    contenido = contenido.replace(/\n/g, '<br>');
+                    contenido = contenido.replace(/(\d+\.)\s/g, '<strong style="color: #651fff;">$1</strong> ');
+                    contenido = contenido.replace(/(📀 DISCOGRAFÍA)/g, '<div style="font-size: 1.2em; margin-bottom: 15px; color: #651fff; font-weight: bold;">$1</div>');
+                    contenido = contenido.replace(/(ÁLBUMES DE ESTUDIO|ÁLBUMES RECOPILATORIOS|EP)/g, '<div style="margin-top: 15px; font-weight: bold; color: #fdbb2d;">$1</div>');
+                    
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'discografia-message';
+                    infoDiv.innerHTML = `<strong>💿 Discografía</strong><div style="margin-top: 8px;">${contenido}</div>`;
+                    messageDiv.appendChild(infoDiv);
+                } else {
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'info-message';
+                    infoDiv.innerHTML = `<strong>ℹ️ Información</strong><div style="margin-top: 8px;">${contenido}</div>`;
+                    messageDiv.appendChild(infoDiv);
+                }
+            } else {
+                messageDiv.textContent = text;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Función para procesar cualquier mensaje del usuario
+        async function procesarMensajeUsuario(mensaje) {
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            
+            try {
+                const response = await fetch('/procesar_mensaje', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        mensaje: mensaje
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Mostrar respuesta conversacional
+                    const messageDiv = document.createElement('div');
+                    messageDiv.classList.add('message', 'bot-message');
+                    
+                    // Formatear la respuesta con saltos de línea
+                    let respuestaFormateada = data.respuesta.replace(/\n/g, '<br>');
+                    
+                    messageDiv.innerHTML = `
+                        <div class="conversational-message">
+                            ${respuestaFormateada}
+                            <div class="source" style="margin-top: 10px; font-size: 0.8em; opacity: 0.7;">
+                                💡 ${data.proveedor}
+                            </div>
+                        </div>
+                    `;
+                    
+                    chatContainer.appendChild(messageDiv);
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    
+                    // ACTUALIZAR HISTORIAL después de cada mensaje exitoso
+                    await loadHistory();
+                    
+                } else {
+                    throw new Error(data.error);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMessage.textContent = `Error: ${error.message}`;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Función para mostrar recomendaciones
+        function showRecommendations(recomendaciones, proveedor) {
+            let html = `<strong>🎵 Tus Recomendaciones (${proveedor})</strong><ul>`;
+            
+            recomendaciones.forEach(rec => {
+                html += `<li><strong>${rec.cancion}</strong> - ${rec.artista}`;
+                if (rec.explicacion) {
+                    html += `<br><small>${rec.explicacion}</small>`;
+                }
+                html += `</li>`;
+            });
+            
+            html += '</ul>';
+            addMessage(html, false, true);
+            
+            currentContext = null;
+            awaitingUserInput = false;
+            userInput.placeholder = "Pregunta o pide recomendaciones...";
+        }
+        
+        // Función para iniciar conversación contextual
+        async function startContextualConversation(tipo) {
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            
+            try {
+                const response = await fetch('/iniciar_conversacion', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tipo: tipo
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Mostrar pregunta guiada
+                    const messageDiv = document.createElement('div');
+                    messageDiv.classList.add('message', 'bot-message');
+                    
+                    let html = `<strong>${data.pregunta}</strong>`;
+                    html += `<div style="margin-top: 8px; font-size: 0.9rem; opacity: 0.8;">`;
+                    html += `<em>${data.ejemplos}</em>`;
+                    html += `</div>`;
+                    
+                    // Agregar botones de ejemplo según el tipo
+                    if (data.tipo === 'estado_animo') {
+                        html += `<div class="suggestion-buttons" style="margin-top: 10px;">`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('estoy feliz', 'estado_animo')">😊 Feliz</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('estoy triste', 'estado_animo')">😢 Triste</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('estoy nostálgico', 'estado_animo')">📻 Nostálgico</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('necesito energía', 'estado_animo')">⚡ Energético</div>`;
+                        html += `</div>`;
+                    } else if (data.tipo === 'ocasion') {
+                        html += `<div class="suggestion-buttons" style="margin-top: 10px;">`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('música para estudiar', 'ocasion')">📚 Estudiar</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('música para fiesta', 'ocasion')">🎉 Fiesta</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('música para ejercicio', 'ocasion')">💪 Ejercicio</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('música para relajarse', 'ocasion')">🧘 Relajación</div>`;
+                        html += `</div>`;
+                    } else if (data.tipo === 'gustos') {
+                        html += `<div class="suggestion-buttons" style="margin-top: 10px;">`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('rock clásico', 'gustos')">🎸 Rock Clásico</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('pop actual', 'gustos')">🎤 Pop Actual</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('reggaeton', 'gustos')">🎶 Reggaeton</div>`;
+                        html += `<div class="suggestion-btn" onclick="procesarRespuestaContextual('jazz relajante', 'gustos')">🎷 Jazz</div>`;
+                        html += `</div>`;
+                    }
+                    
+                    messageDiv.innerHTML = html;
+                    chatContainer.appendChild(messageDiv);
+                    
+                    // Actualizar placeholder del input
+                    userInput.placeholder = data.placeholder;
+                    userInput.focus();
+                    
+                    // Guardar contexto actual
+                    currentContext = data.tipo;
+                    awaitingUserInput = true;
+                    
+                } else {
+                    throw new Error(data.error);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMessage.textContent = `Error: ${error.message}`;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Función para procesar respuestas contextuales
+        function procesarRespuestaContextual(respuesta, tipo) {
+            addMessage(respuesta, true);
+            enviarRecomendacionEspecifica(tipo, respuesta);
+        }
+        
+        // Función para enviar recomendaciones específicas
+        async function enviarRecomendacionEspecifica(tipo, mensaje) {
+            loading.style.display = 'block';
+            errorMessage.style.display = 'none';
+            
+            try {
+                const response = await fetch('/recomendar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tipo: tipo,
+                        mensaje: mensaje
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showRecommendations(data.recomendaciones, data.proveedor);
+                    // ACTUALIZAR HISTORIAL después de recomendación
+                    await loadHistory();
+                } else {
+                    throw new Error(data.error);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMessage.textContent = `Error: ${error.message}`;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Función para cargar historial
+        async function loadHistory() {
+            try {
+                const response = await fetch('/historial');
+                const data = await response.json();
+                
+                if (data.success && data.historial && data.historial.length > 0) {
+                    historyContainer.innerHTML = '';
+                    
+                    // Mostrar los últimos 3 elementos del historial
+                    data.historial.slice(-3).reverse().forEach(item => {
+                        const historyItem = document.createElement('div');
+                        historyItem.className = 'history-item';
+                        
+                        // Icono según el tipo
+                        let icono = '🎵';
+                        if (item.tipo === 'recomendacion') icono = '🎧';
+                        else if (item.tipo === 'discografia') icono = '💿';
+                        else if (item.tipo === 'artista') icono = '🎤';
+                        
+                        historyItem.innerHTML = `
+                            ${icono} ${item.consulta_resumen}
+                            <br><small>${new Date().toLocaleTimeString()}</small>
+                        `;
+                        
+                        // Hacer clickable el item del historial
+                        historyItem.style.cursor = 'pointer';
+                        historyItem.addEventListener('click', function() {
+                            userInput.value = item.consulta;
+                            userInput.focus();
+                        });
+                        
+                        historyContainer.appendChild(historyItem);
+                    });
+                } else {
+                    historyContainer.innerHTML = '<div class="history-item">Aún no hay consultas</div>';
+                }
+            } catch (error) {
+                console.error('Error cargando historial:', error);
+                historyContainer.innerHTML = '<div class="history-item">Error cargando historial</div>';
+            }
+        }
+        
+        // Evento para el botón de enviar
+        sendButton.addEventListener('click', function() {
+            const input = userInput.value.trim();
+            if (input) {
+                addMessage(input, true);
+                
+                if (awaitingUserInput && currentContext) {
+                    enviarRecomendacionEspecifica(currentContext, input);
+                } else {
+                    procesarMensajeUsuario(input);
+                }
+                
+                userInput.value = '';
+                userInput.placeholder = "Pregunta sobre música o pide recomendaciones...";
+                awaitingUserInput = false;
+                currentContext = null;
+            }
+        });
+        
+        // Evento para la tecla Enter
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendButton.click();
+            }
+        });
+        
+        // Eventos para las opciones rápidas
+        quickOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const tipo = this.dataset.type;
+                startContextualConversation(tipo);
+            });
+        });
+        
+        // Eventos para todos los botones de sugerencia
+        suggestionButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.dataset.message) {
+                    const mensaje = this.dataset.message;
+                    addMessage(mensaje, true);
+                    procesarMensajeUsuario(mensaje);
+                } else if (this.dataset.type) {
+                    const tipo = this.dataset.type;
+                    startContextualConversation(tipo);
+                }
+            });
+        });
+        
+        // Cargar historial al iniciar
+        loadHistory();
+        
+        // Hacer la función global para los botones
+        window.procesarRespuestaContextual = procesarRespuestaContextual;
+        window.procesarMensajeUsuario = procesarMensajeUsuario;
+    });
+</script>
+</body>
+</html>
